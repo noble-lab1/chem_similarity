@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chemical Similarity Search</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-weight: 600; }
+  label { display: block; font-size: 0.85rem; margin-top: 1rem; color: #555; }
+  input, button { font-size: 1rem; padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; }
+  input { width: 100%; box-sizing: border-box; font-family: "SF Mono", ui-monospace, monospace; }
+  button { background: #222; color: #fff; border: none; margin-top: 1rem; cursor: pointer; }
+  button:disabled { background: #999; cursor: not-allowed; }
+  .row { display: flex; gap: 0.75rem; }
+  .row > * { flex: 1; }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid #eee; }
+  th { font-weight: 600; color: #555; background: #fafafa; }
+  td.smiles { font-family: "SF Mono", ui-monospace, monospace; font-size: 0.85rem; word-break: break-all; }
+  .meta { color: #777; font-size: 0.85rem; margin-top: 1rem; }
+  .error { color: #a00; margin-top: 1rem; }
+  .bar { height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: #3b82f6; }
+</style>
+</head>
+<body>
+
+<h1>Chemical Similarity Search</h1>
+<p class="meta">Two-stage Tanimoto search: Morgan Hamming ANN prunes the corpus; exact Morgan + Pharm2D Tanimoto rescore the candidates.</p>
+
+<label for="api">Modal endpoint (/search)</label>
+<input id="api" value="" placeholder="auto-detected from page URL" />
+
+<label for="query">Query SMILES</label>
+<input id="query" value="CC(=O)Oc1ccccc1C(=O)O" />
+
+<div class="row">
+  <div>
+    <label for="topk">top_k</label>
+    <input id="topk" type="number" value="10" min="1" max="100" />
+  </div>
+  <div>
+    <label for="morgan_w">morgan_weight</label>
+    <input id="morgan_w" type="number" value="0.6" step="0.05" min="0" max="1" />
+  </div>
+  <div>
+    <label for="pharm_w">pharm2d_weight</label>
+    <input id="pharm_w" type="number" value="0.4" step="0.05" min="0" max="1" />
+  </div>
+</div>
+
+<button id="go">Search</button>
+
+<div id="error" class="error" hidden></div>
+<div id="meta" class="meta" hidden></div>
+<table id="results" hidden>
+  <thead>
+    <tr>
+      <th>rank</th>
+      <th>smiles</th>
+      <th>morgan_tanimoto</th>
+      <th>pharm2d_tanimoto</th>
+      <th>combined_score</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+const DEFAULT_API =
+  window.location.protocol === "file:"
+    ? "https://noblejoseph14--chem-similarity-web-app.modal.run/search"
+    : new URL("/search", window.location.href).toString();
+$("api").value = DEFAULT_API;
+
+$("go").addEventListener("click", async () => {
+  const api = $("api").value.trim();
+  const query_smiles = $("query").value.trim();
+  if (!api || !query_smiles) return;
+
+  $("go").disabled = true;
+  $("error").hidden = true;
+  $("results").hidden = true;
+  $("meta").hidden = true;
+
+  try {
+    const resp = await fetch(api, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        query_smiles,
+        top_k: Number($("topk").value),
+        morgan_weight: Number($("morgan_w").value),
+        pharm2d_weight: Number($("pharm_w").value),
+      }),
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+
+    $("meta").textContent =
+      `db_size=${data.db_size} · prune_k=${data.prune_k} · ` +
+      `weights morgan=${data.weights.morgan} pharm2d=${data.weights.pharm2d}`;
+    $("meta").hidden = false;
+
+    const tbody = $("results").querySelector("tbody");
+    tbody.innerHTML = "";
+    for (const r of data.results) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r.rank}</td>
+        <td class="smiles">${r.smiles}</td>
+        <td>${r.morgan_tanimoto.toFixed(3)} <div class="bar"><span style="width:${r.morgan_tanimoto*100}%"></span></div></td>
+        <td>${r.pharm2d_tanimoto.toFixed(3)} <div class="bar"><span style="width:${r.pharm2d_tanimoto*100}%"></span></div></td>
+        <td><strong>${r.combined_score.toFixed(3)}</strong></td>`;
+      tbody.appendChild(tr);
+    }
+    $("results").hidden = false;
+  } catch (e) {
+    $("error").textContent = "Error: " + e.message;
+    $("error").hidden = false;
+  } finally {
+    $("go").disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>

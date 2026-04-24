@@ -1,0 +1,8 @@
+modal>=0.64
+rdkit>=2024.3,<2026
+faiss-cpu==1.8.0
+numpy>=1.26,<2
+packaging
+fastapi
+python-multipart
+uvicorn

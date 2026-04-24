@@ -1,0 +1,48 @@
+# Sample SMILES corpus — ~40 common drugs and small molecules.
+# Format: one SMILES per line; anything after whitespace is ignored.
+# Comments start with '#'. Replace this file with a ChEMBL / ZINC / DrugBank
+# dump for production use (see data/README.md).
+CCO                                                 ethanol
+CC(=O)O                                             acetic_acid
+c1ccccc1                                            benzene
+c1ccncc1                                            pyridine
+c1ccoc1                                             furan
+c1ccsc1                                             thiophene
+c1cc[nH]c1                                          pyrrole
+c1cnc[nH]1                                          imidazole
+C1CCCCC1                                            cyclohexane
+C1CCNCC1                                            piperidine
+C1CCNC1                                             pyrrolidine
+c1ccc2ccccc2c1                                      naphthalene
+c1ccc2[nH]ccc2c1                                    indole
+c1cnc2ccccc2c1                                      quinoline
+c1ccc(cc1)O                                         phenol
+c1ccc(cc1)N                                         aniline
+O=Cc1ccccc1                                         benzaldehyde
+COc1ccccc1                                          anisole
+CC(=O)c1ccccc1                                      acetophenone
+CC(C)O                                              isopropanol
+NCC(=O)O                                            glycine
+CC(N)C(=O)O                                         alanine
+OC(=O)CC(O)(CC(=O)O)C(=O)O                          citric_acid
+OC(=O)c1ccccc1O                                     salicylic_acid
+O=C(O)c1ccc(N)cc1                                   PABA
+CC(=O)Oc1ccccc1C(=O)O                               aspirin
+CC(C)Cc1ccc(cc1)C(C)C(=O)O                          ibuprofen
+CC(=O)Nc1ccc(O)cc1                                  acetaminophen
+CN1C=NC2=C1C(=O)N(C(=O)N2C)C                        caffeine
+CN(C)C(=N)N=C(N)N                                   metformin
+CC(C(=O)O)c1ccc2cc(OC)ccc2c1                        naproxen
+CC1(C)SC2C(NC(=O)Cc3ccccc3)C(=O)N2C1C(=O)O          penicillin_G
+OC(=O)Cc1ccccc1Nc1c(Cl)cccc1Cl                      diclofenac
+CC(C(=O)O)c1cccc(c1)C(=O)c1ccccc1                   ketoprofen
+CC(=O)OC1=CC=CC=C1C(O)=O                            aspirin_alt
+c1ccc(cc1)c1ccccc1                                  biphenyl
+O=[N+]([O-])c1ccccc1                                nitrobenzene
+Clc1ccccc1                                          chlorobenzene
+c1ccc(cc1)C(=O)c1ccccc1                             benzophenone
+CCOC(=O)c1ccccc1                                    ethyl_benzoate
+CC(=O)CC(C)=O                                       acetylacetone
+O=C1CCCCC1                                          cyclohexanone
+OC1CCCCC1                                           cyclohexanol
+C(=O)c1ccco1                                        furfural
